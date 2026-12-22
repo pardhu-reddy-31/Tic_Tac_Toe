@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 90%;
+            transition: transform 0.3s ease;
+        }
+        h1 { 
+            margin-top: 0; 
+            color: #4a4a4a; 
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        input {
+            width: 80%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        input:focus {
+            border-color: #764ba2;
+        }
+        .status { 
+            margin-bottom: 1.5rem; 
+            font-size: 1.3rem; 
+            color: #555; 
+            font-weight: 600; 
+        }
+        .status.winner {
+            color: #27ae60;
+            font-size: 1.8rem;
+            font-weight: 800;
+            animation: celebrate 0.6s ease-out;
+        }
+        @keyframes celebrate {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+        .cell {
+            background-color: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #333;
+            border-right: 4px solid rgba(0,0,0,0.1);
+            border-bottom: 4px solid rgba(0,0,0,0.1);
+        }
+        .cell:nth-child(3n) { border-right: none; }
+        .cell:nth-child(n+7) { border-bottom: none; }
+        .cell:hover { 
+            background-color: rgba(0,0,0,0.02);
+        }
+        .cell.x { color: #ff6b6b; }
+        .cell.o { color: #4ecdc4; }
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+        }
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.6);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .secondary-btn {
+            background: transparent;
+            color: #7f8c8d;
+            box-shadow: none;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        .secondary-btn:hover {
+            color: #333;
+            background: rgba(0,0,0,0.05);
+            box-shadow: none;
+            transform: none;
+        }
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            display: block;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+        .result-message {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div class="container" id="startScreen">
+        <h1>Tic Tac Toe</h1>
+        <div class="input-group">
+            <input type="text" id="playerXInput" placeholder="Player X Name (e.g. John)" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <input type="text" id="playerOInput" placeholder="Player O Name (e.g. Jane)" autocomplete="off">
+        </div>
+        <button id="startGameBtn">Start Game</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="container hidden" id="gameScreen">
+        <h1>Tic Tac Toe</h1>
+        <div class="status" id="status"></div>
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        <button id="restartBtn">Restart Game</button>
+        <button id="changePlayersBtn" class="secondary-btn">Change Players</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="container hidden" id="resultScreen">
+        <div class="result-icon">🏆</div>
+        <div class="result-message" id="resultMessage"></div>
+        <button id="newGameBtn">Play Again</button>
+    </div>
+
+    <script>
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const playerXInput = document.getElementById('playerXInput');
+        const playerOInput = document.getElementById('playerOInput');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const changePlayersBtn = document.getElementById('changePlayersBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const statusDisplay = document.getElementById('status');
+        const resultMessage = document.getElementById('resultMessage');
+        const cells = document.querySelectorAll('.cell');
+        const restartBtn = document.getElementById('restartBtn');
+
+        let gameActive = true;
+        let currentPlayer = "X";
+        let playerXName = "Player X";
+        let playerOName = "Player O";
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        startGameBtn.addEventListener('click', () => {
+            if (playerXInput.value.trim()) playerXName = playerXInput.value.trim();
+            if (playerOInput.value.trim()) playerOName = playerOInput.value.trim();
+            
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            updateStatusText();
+        });
+
+        changePlayersBtn.addEventListener('click', () => {
+            restartGame();
+            gameScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        newGameBtn.addEventListener('click', () => {
+            restartGame();
+            resultScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+        });
+
+        function handleCellClick(e) {
+            const clickedCell = e.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            if (gameState[clickedCellIndex] !== "" || !gameActive) return;
+
+            gameState[clickedCellIndex] = currentPlayer;
+            clickedCell.innerText = currentPlayer;
+            clickedCell.classList.add(currentPlayer.toLowerCase());
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                showResult(`🏆 ${currentPlayer === "X" ? playerXName : playerOName} Wins!`);
+                gameActive = false;
+                return;
+            }
+
+            if (!gameState.includes("")) {
+                showResult("It's a Draw! 🤝");
+                gameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            updateStatusText();
+        }
+
+        function showResult(message) {
+            resultMessage.innerText = message;
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        }
+
+        function updateStatusText() {
+            statusDisplay.innerText = `${currentPlayer === "X" ? playerXName : playerOName}'s turn`;
+        }
+
+        function restartGame() {
+            gameActive = true;
+            currentPlayer = "X";
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            updateStatusText();
+            statusDisplay.classList.remove('winner');
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove('x', 'o');
+            });
+        }
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        restartBtn.addEventListener('click', restartGame);
+    </script>
+</body>
+</html>
